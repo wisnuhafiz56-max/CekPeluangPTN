@@ -138,3 +138,21 @@ export interface SnpmbValidation {
   snbtComboValid: boolean;
   snbpProvinceValid: boolean;
 }
+
+export type RecommendationMode = 'snbp' | 'utbk';
+export type RecommendationZone = 'aman' | 'kompetitif' | 'target';
+
+export interface ProgramRecommendation {
+  program: PtnProgram;
+  mode: RecommendationMode;
+  zone: RecommendationZone;
+  userScore: number;
+  p25: number;
+  p50: number;
+  p75: number;
+  gapToP50: number;
+  gapToP75: number;
+  keketatanPersen: number;
+  isSameProvince: boolean;
+}
+

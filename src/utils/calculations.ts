@@ -8,14 +8,18 @@ import {
   AkreditasiSekolah,
   Jenjang,
   PrestasiLevel,
+  ProgramRecommendation,
   PtnProgram,
   RaporData,
+  RecommendationMode,
+  RecommendationZone,
   RumpunIlmu,
   SchoolProfile,
   SnbpResult,
   SnpmbValidation,
   SubtesTarget,
   UtbkResult,
+  WilayahPtn,
 } from '../types/ptn';
 
 export const PRESTASI_CONFIG: Record<PrestasiLevel, { label: string; bonus: number }> = {
@@ -547,3 +551,166 @@ export function formatShareSummary(
   lines.push('Catatan: Hasil merupakan simulasi referensi berbasis rentang kuartil historis, bukan pengumuman kelulusan resmi SNPMB.');
   return lines.join('\n');
 }
+
+export function buildProgramRecommendations(
+  programs: PtnProgram[],
+  rapor: RaporData,
+  school: SchoolProfile,
+  mode: RecommendationMode
+): ProgramRecommendation[] {
+  if (mode === 'utbk' && (rapor.tryOutUtbk === null || Number.isNaN(rapor.tryOutUtbk))) {
+    return [];
+  }
+
+  const results: ProgramRecommendation[] = [];
+
+  for (const program of programs) {
+    const isSameProvince = program.provinsiPtn === school.provinsiSekolah;
+
+    if (mode === 'snbp') {
+      const snbp = calculateSnbpResult(program, 1, rapor, school);
+      let zone: RecommendationZone | null = null;
+      if (snbp.indeksSkorSnbp >= snbp.p75) zone = 'aman';
+      else if (snbp.indeksSkorSnbp >= snbp.p50) zone = 'kompetitif';
+      else if (snbp.indeksSkorSnbp >= snbp.p25) zone = 'target';
+
+      if (zone) {
+        results.push({
+          program,
+          mode,
+          zone,
+          userScore: snbp.indeksSkorSnbp,
+          p25: snbp.p25,
+          p50: snbp.p50,
+          p75: snbp.p75,
+          gapToP50: snbp.selisihP50,
+          gapToP75: snbp.selisihP75,
+          keketatanPersen: snbp.keketatanPersen,
+          isSameProvince,
+        });
+      }
+    } else {
+      const utbk = calculateUtbkResult(program, 1, rapor.tryOutUtbk);
+      const score = rapor.tryOutUtbk!;
+      let zone: RecommendationZone | null = null;
+      if (score >= utbk.p75) zone = 'aman';
+      else if (score >= utbk.p50) zone = 'kompetitif';
+      else if (score >= utbk.p25) zone = 'target';
+
+      if (zone) {
+        results.push({
+          program,
+          mode,
+          zone,
+          userScore: score,
+          p25: utbk.p25,
+          p50: utbk.p50,
+          p75: utbk.p75,
+          gapToP50: utbk.selisihP50 ?? 0,
+          gapToP75: utbk.selisihP75 ?? 0,
+          keketatanPersen: utbk.keketatanPersen,
+          isSameProvince,
+        });
+      }
+    }
+  }
+
+  const zoneRank: Record<RecommendationZone, number> = {
+    kompetitif: 0,
+    aman: 1,
+    target: 2,
+  };
+
+  return results.sort((a, b) => {
+    if (zoneRank[a.zone] !== zoneRank[b.zone]) {
+      return zoneRank[a.zone] - zoneRank[b.zone];
+    }
+    if (a.zone === 'aman' && b.zone === 'aman') {
+      // Highest-caliber realistic prodi within aman zone first
+      if (b.p75 !== a.p75) return b.p75 - a.p75;
+    }
+    if (b.gapToP50 !== a.gapToP50) {
+      return b.gapToP50 - a.gapToP50;
+    }
+    return b.program.dayaTampung - a.program.dayaTampung;
+  });
+}
+
+export function buildStrategicPackage(
+  allRecommendations: ProgramRecommendation[],
+  filters: {
+    rumpun: 'ALL' | RumpunIlmu;
+    wilayah: 'ALL' | WilayahPtn;
+  }
+): {
+  p1: ProgramRecommendation | null;
+  p2: ProgramRecommendation | null;
+  p3: ProgramRecommendation | null;
+} {
+  if (allRecommendations.length === 0) {
+    return { p1: null, p2: null, p3: null };
+  }
+
+  const matchesPref = (r: ProgramRecommendation) => {
+    if (filters.rumpun !== 'ALL' && r.program.rumpun !== filters.rumpun) return false;
+    if (filters.wilayah !== 'ALL' && r.program.wilayah !== filters.wilayah) return false;
+    return true;
+  };
+
+  const preferredPool = allRecommendations.filter(matchesPref);
+  const pool = preferredPool.length > 0 ? preferredPool : allRecommendations;
+
+  // P1: Best aspirational/competitive S1 option
+  const s1Pool = pool.filter((r) => r.program.jenjang === 'S1');
+  const p1Pool = s1Pool.length > 0 ? s1Pool : pool;
+  const p1 =
+    p1Pool.find((r) => r.zone === 'kompetitif') ??
+    p1Pool.find((r) => r.zone === 'target') ??
+    p1Pool[0] ??
+    null;
+
+  const usedIds = new Set<string>(p1 ? [p1.program.id] : []);
+
+  // P2: Must satisfy SNBP same-province rule if P1 is out-of-province, prefer Aman/Kompetitif
+  const needSameProvForP2 = p1 ? !p1.isSameProvince : true;
+  const p2CandidatesAll = allRecommendations.filter((r) => !usedIds.has(r.program.id));
+  const p2SameProvPreferred = p2CandidatesAll.filter(
+    (r) =>
+      (!needSameProvForP2 || r.isSameProvince) &&
+      matchesPref(r) &&
+      (r.zone === 'aman' || r.zone === 'kompetitif')
+  );
+  const p2SameProvAny = p2CandidatesAll.filter(
+    (r) => (!needSameProvForP2 || r.isSameProvince) && (r.zone === 'aman' || r.zone === 'kompetitif')
+  );
+  const p2Fallback = p2CandidatesAll.filter((r) => !needSameProvForP2 || r.isSameProvince);
+
+  const p2 =
+    p2SameProvPreferred[0] ??
+    p2SameProvAny[0] ??
+    p2Fallback[0] ??
+    p2CandidatesAll[0] ??
+    null;
+
+  if (p2) usedIds.add(p2.program.id);
+
+  // P3: Vokasi (D4/D3) safety net to satisfy SNBT 3-choice combination rule
+  const p3Candidates = allRecommendations.filter(
+    (r) =>
+      !usedIds.has(r.program.id) &&
+      (r.program.jenjang === 'D4' || r.program.jenjang === 'D3')
+  );
+  const p3Preferred = p3Candidates.filter(
+    (r) => matchesPref(r) && (r.zone === 'aman' || r.zone === 'kompetitif')
+  );
+  const p3SameRumpun = p3Candidates.filter(
+    (r) => filters.rumpun === 'ALL' || r.program.rumpun === filters.rumpun
+  );
+  const p3Aman = p3Candidates.filter((r) => r.zone === 'aman' || r.zone === 'kompetitif');
+
+  const p3 =
+    p3Preferred[0] ?? p3SameRumpun[0] ?? p3Aman[0] ?? p3Candidates[0] ?? null;
+
+  return { p1, p2, p3 };
+}
+

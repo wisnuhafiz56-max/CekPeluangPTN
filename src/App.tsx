@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ExternalLink, Info } from 'lucide-react';
+import { BookOpen, Compass, ExternalLink, Info } from 'lucide-react';
 import { ChoiceSelectorBar } from './components/ChoiceSelectorBar';
 import { ComparisonResults } from './components/ComparisonResults';
 import { CsvImportModal } from './components/CsvImportModal';
@@ -8,6 +8,7 @@ import { FormulaAndDeployModal } from './components/FormulaAndDeployModal';
 import { Header } from './components/Header';
 import { ProfileAndRaporSection } from './components/ProfileAndRaporSection';
 import { PtnCatalogSection } from './components/PtnCatalogSection';
+import { RecommendationModal } from './components/RecommendationModal';
 import { INITIAL_PTN_PROGRAMS } from './data/ptnData';
 import {
   PilihanSlots,
@@ -90,6 +91,7 @@ export default function App() {
   const [editingProgram, setEditingProgram] = useState<PtnProgram | null>(null);
   const [isCsvModalOpen, setIsCsvModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [isRecommendModalOpen, setIsRecommendModalOpen] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   // Sync to localStorage
@@ -230,6 +232,18 @@ export default function App() {
     setPilihan(DEFAULT_PILIHAN);
   };
 
+  const handleApplyRecommendedPackage = (
+    p1Id: string | null,
+    p2Id: string | null,
+    p3Id: string | null
+  ) => {
+    setPilihan({
+      pilihan1: p1Id,
+      pilihan2: p2Id,
+      pilihan3: p3Id,
+    });
+  };
+
   const handleCopySummary = async () => {
     const text = formatShareSummary(school, rapor, snbpResults, utbkResults);
     try {
@@ -278,6 +292,15 @@ export default function App() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsRecommendModalOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-950 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Rekomendasi Prodi</span>
+              </button>
+
               <a
                 href="https://sidata-ptn-snpmb.bppp.kemdikbud.go.id/"
                 target="_blank"
@@ -329,6 +352,7 @@ export default function App() {
             setIsCustomModalOpen(true);
           }}
           onOpenCsvModal={() => setIsCsvModalOpen(true)}
+          onOpenRecommendation={() => setIsRecommendModalOpen(true)}
           onSwap12={handleSwap12}
           onSwap23={handleSwap23}
         />
@@ -418,6 +442,18 @@ export default function App() {
       <FormulaAndDeployModal
         isOpen={isGuideModalOpen}
         onClose={() => setIsGuideModalOpen(false)}
+      />
+
+      <RecommendationModal
+        isOpen={isRecommendModalOpen}
+        onClose={() => setIsRecommendModalOpen(false)}
+        programs={allPrograms}
+        rapor={rapor}
+        school={school}
+        pilihan={pilihan}
+        onChangeTryOutUtbk={(val) => setRapor((prev) => ({ ...prev, tryOutUtbk: val }))}
+        onAssignSlot={handleAssignSlot}
+        onApplyPackage={handleApplyRecommendedPackage}
       />
     </div>
   );

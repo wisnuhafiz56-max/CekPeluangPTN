@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   CheckCircle2,
+  Compass,
   FileSpreadsheet,
   Info,
   Pencil,
@@ -23,6 +24,7 @@ interface ChoiceSelectorBarProps {
   onEditProgram: (program: PtnProgram) => void;
   onOpenAddModal: () => void;
   onOpenCsvModal: () => void;
+  onOpenRecommendation: () => void;
   onSwap12: () => void;
   onSwap23: () => void;
 }
@@ -38,6 +40,7 @@ export function ChoiceSelectorBar({
   onEditProgram,
   onOpenAddModal,
   onOpenCsvModal,
+  onOpenRecommendation,
   onSwap12,
   onSwap23,
 }: ChoiceSelectorBarProps) {
@@ -80,6 +83,14 @@ export function ChoiceSelectorBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenRecommendation}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-950 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Rekomendasi Prodi</span>
+          </button>
           <button
             type="button"
             onClick={onSwap12}
