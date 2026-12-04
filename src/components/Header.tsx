@@ -33,16 +33,16 @@ export function Header({ copiedSummary, onCopySummary }: HeaderProps) {
             Pilihan Prodi
           </a>
           <a
-            href="#hasil-analisis"
+            href="#simulasi-snbp"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Hasil Analisis
+            Simulasi SNBP
           </a>
           <a
-            href="#katalog-ptn"
+            href="#target-utbk"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Katalog PTN
+            Target UTBK
           </a>
         </nav>
 

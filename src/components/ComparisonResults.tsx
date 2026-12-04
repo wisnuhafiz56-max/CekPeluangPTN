@@ -181,7 +181,7 @@ export function ComparisonResults({
   return (
     <section id="hasil-analisis" className="scroll-mt-20 space-y-10">
       {/* PART A: SIMULASI PELUANG SNBP (PILIHAN 1 VS PILIHAN 2 + INDIKATOR PILIHAN 3) */}
-      <div>
+      <div id="simulasi-snbp" className="scroll-mt-20">
         <div className="mb-4">
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
             03. Hasil Simulasi Peluang SNBP (Kuartil P25–P75)
@@ -385,7 +385,7 @@ export function ComparisonResults({
       </div>
 
       {/* PART B: KALKULATOR NILAI UTBK MINIMUM SNBT (KUARTIL P25-P75) */}
-      <div>
+      <div id="target-utbk" className="scroll-mt-20">
         <div className="mb-4">
           <h2 className="text-xl font-bold tracking-tight text-slate-900">
             04. Target Nilai UTBK SNBT Kuartil P25–P75 (Pilihan 1, 2, dan 3)

@@ -265,7 +265,7 @@ export default function App() {
               <div className="text-xs font-medium text-slate-500">
                 <span>Simulasi SNPMB &amp; Kemendikbudristek</span>
                 <span aria-hidden="true"> · </span>
-                <span>{allPrograms.length} Program Studi PTN</span>
+                <span>{allPrograms.length} Program Studi PTN se-Indonesia</span>
                 <span aria-hidden="true"> · </span>
                 <span>Kepmendikbudristek No. 345/M/2022</span>
               </div>
@@ -320,6 +320,15 @@ export default function App() {
           provinsiSekolah={school.provinsiSekolah}
           onOpenPicker={(slot) => setPickerSlot(slot)}
           onClearSlot={handleClearSlot}
+          onEditProgram={(prog) => {
+            setEditingProgram(prog);
+            setIsCustomModalOpen(true);
+          }}
+          onOpenAddModal={() => {
+            setEditingProgram(null);
+            setIsCustomModalOpen(true);
+          }}
+          onOpenCsvModal={() => setIsCsvModalOpen(true)}
           onSwap12={handleSwap12}
           onSwap23={handleSwap23}
         />

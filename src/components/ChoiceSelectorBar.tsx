@@ -1,4 +1,14 @@
-import { AlertTriangle, ArrowLeftRight, CheckCircle2, Info, Search, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  CheckCircle2,
+  FileSpreadsheet,
+  Info,
+  Pencil,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import { PtnProgram, SnpmbValidation } from '../types/ptn';
 import { calculateUtbkQuartiles } from '../utils/calculations';
 
@@ -10,6 +20,9 @@ interface ChoiceSelectorBarProps {
   provinsiSekolah: string;
   onOpenPicker: (slot: 1 | 2 | 3) => void;
   onClearSlot: (slot: 1 | 2 | 3) => void;
+  onEditProgram: (program: PtnProgram) => void;
+  onOpenAddModal: () => void;
+  onOpenCsvModal: () => void;
   onSwap12: () => void;
   onSwap23: () => void;
 }
@@ -22,6 +35,9 @@ export function ChoiceSelectorBar({
   provinsiSekolah,
   onOpenPicker,
   onClearSlot,
+  onEditProgram,
+  onOpenAddModal,
+  onOpenCsvModal,
   onSwap12,
   onSwap23,
 }: ChoiceSelectorBarProps) {
@@ -82,6 +98,22 @@ export function ChoiceSelectorBar({
             <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Tukar P2 &amp; P3</span>
           </button>
+          <button
+            type="button"
+            onClick={onOpenAddModal}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5 text-blue-900" aria-hidden="true" />
+            <span>Tambah Prodi</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenCsvModal}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Impor CSV</span>
+          </button>
         </div>
       </div>
 
@@ -107,14 +139,25 @@ export function ChoiceSelectorBar({
                     <span className="font-normal text-slate-500">· {slot.jalurInfo}</span>
                   </div>
                   {prog && (
-                    <button
-                      type="button"
-                      onClick={() => onClearSlot(slot.index)}
-                      aria-label={`Hapus ${slot.label}`}
-                      className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onEditProgram(prog)}
+                        aria-label={`Edit angka ${prog.namaProdi}`}
+                        title="Edit Daya Tampung, Peminat, atau UTBK P25"
+                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onClearSlot(slot.index)}
+                        aria-label={`Hapus ${slot.label}`}
+                        className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
                   )}
                 </div>
 
