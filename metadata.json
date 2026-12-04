@@ -1,0 +1,6 @@
+{
+  "name": "CekPeluangPTN",
+  "description": "Kalkulator simulasi peluang SNBP dan target nilai UTBK minimum SNBT untuk siswa SMA/SMK berdasarkan ketentuan resmi SNPMB dan Kemendikbudristek.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
