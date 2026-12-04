@@ -21,8 +21,18 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cekpeluangptn_theme_v1');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#FAFAFA] text-slate-900 antialiased selection:bg-blue-900 selection:text-white">
+  <body class="bg-[#FAFAFA] text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100 antialiased selection:bg-blue-900 selection:text-white dark:selection:bg-blue-500">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

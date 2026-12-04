@@ -1,12 +1,6 @@
-import {
-  getMapelPendukungResmi,
-  getPtnTier,
-  inferWilayahFromProvinsi,
-  PROVINSI_INDONESIA,
-} from '../data/ptnData';
+import { getPtnTier } from '../data/ptnData';
 import {
   AkreditasiSekolah,
-  Jenjang,
   PrestasiLevel,
   ProgramRecommendation,
   PtnProgram,
@@ -395,103 +389,6 @@ export function getSnbtStrategyRecommendation(results: (UtbkResult | null)[]): s
   }
 
   return `Urutan pilihan SNBT sudah strategis: median target menurun bertahap dari Pilihan 1 (P50: ${filled[0].p50}) menuju opsi pengaman terakhir (P50: ${filled[filled.length - 1].p50}).`;
-}
-
-export function getCsvTemplate(): string {
-  return [
-    'nama_ptn,singkatan_ptn,provinsi_ptn,nama_prodi,jenjang,rumpun,daya_tampung,peminat,utbk_min',
-    'Universitas Airlangga,Unair,Jawa Timur,Teknologi Sains Data,S1,MIPA & Komputer,45,1420,688',
-    'Politeknik Negeri Bandung,Polban,Jawa Barat,Teknik Otomasi Industri,D4,Teknik & Rekayasa,36,780,602',
-  ].join('\n');
-}
-
-export function parseCsvPrograms(csvText: string): {
-  programs: PtnProgram[];
-  errors: string[];
-} {
-  const lines = csvText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
-
-  if (lines.length === 0) {
-    return { programs: [], errors: ['Teks CSV kosong.'] };
-  }
-
-  const programs: PtnProgram[] = [];
-  const errors: string[] = [];
-
-  const startIndex = lines[0].toLowerCase().includes('nama_ptn') ? 1 : 0;
-
-  for (let i = startIndex; i < lines.length; i++) {
-    const cols = lines[i].split(',').map((c) => c.trim());
-    if (cols.length < 9) {
-      errors.push(`Baris ${i + 1}: kolom kurang dari 9 (ditemukan ${cols.length}).`);
-      continue;
-    }
-
-    const [
-      namaPtn,
-      singkatanPtn,
-      provinsiRaw,
-      namaProdi,
-      jenjangRaw,
-      rumpunRaw,
-      dtRaw,
-      peminatRaw,
-      utbkRaw,
-    ] = cols;
-
-    const jenjangUpper = jenjangRaw.toUpperCase();
-    const jenjang: Jenjang =
-      jenjangUpper === 'D4' || jenjangUpper === 'D3' ? jenjangUpper : 'S1';
-
-    const validRumpun: RumpunIlmu[] = [
-      'Kedokteran & Kesehatan',
-      'Teknik & Rekayasa',
-      'MIPA & Komputer',
-      'Pertanian & Kehutanan',
-      'Ekonomi & Bisnis',
-      'Hukum & Ilmu Sosial',
-      'Humaniora & Bahasa',
-      'Pendidikan',
-      'Seni & Olahraga',
-    ];
-    const rumpun: RumpunIlmu =
-      validRumpun.find((r) => r.toLowerCase() === rumpunRaw.toLowerCase()) ?? 'Teknik & Rekayasa';
-
-    const provinsiPtn =
-      PROVINSI_INDONESIA.find((p) => p.toLowerCase() === provinsiRaw.toLowerCase()) ??
-      provinsiRaw;
-
-    const dayaTampung = Math.max(1, parseInt(dtRaw, 10) || 40);
-    const peminat = Math.max(1, parseInt(peminatRaw, 10) || 400);
-    const utbkMinReferensi = Math.max(300, Math.min(950, parseInt(utbkRaw, 10) || 620));
-
-    const { mapel, wajibPortofolio } = getMapelPendukungResmi(namaProdi, rumpun);
-    const id = `csv-${singkatanPtn.toLowerCase().replace(/[^a-z0-9]/g, '')}-${namaProdi
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '')}-${jenjang.toLowerCase()}-${Date.now()}-${i}`;
-
-    programs.push({
-      id,
-      namaPtn,
-      singkatanPtn: singkatanPtn || namaPtn,
-      provinsiPtn,
-      wilayah: inferWilayahFromProvinsi(provinsiPtn),
-      namaProdi,
-      jenjang,
-      rumpun,
-      mapelPendukung: mapel,
-      wajibPortofolio,
-      dayaTampung,
-      peminat,
-      utbkMinReferensi,
-      isCustom: true,
-    });
-  }
-
-  return { programs, errors };
 }
 
 export function formatShareSummary(
